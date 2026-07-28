@@ -20,6 +20,7 @@ async function authHeaders() {
   return {
     Accept: 'application/json',
     'Content-Type': 'application/json',
+    'X-Service': 'iias-android',
     Authorization: token ? `Bearer ${token}` : '',
   };
 }
