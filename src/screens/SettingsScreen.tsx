@@ -1,0 +1,79 @@
+import React, {useCallback, useEffect, useState} from 'react';
+import {View, Text, Pressable, SafeAreaView} from 'react-native';
+import {Picker} from '@react-native-picker/picker';
+import {useFocusEffect} from '@react-navigation/native';
+import {apiGet, apiPost, removeToken} from '../api';
+import {commonStyles} from '../styles';
+
+export default function SettingsScreen({navigation}: any) {
+  const [viewMode, setViewMode] = useState('dashboard');
+  const [syncInterval, setSyncInterval] = useState('300');
+  const [message, setMessage] = useState('');
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, []),
+  );
+
+  async function load() {
+    try {
+      const s: any = await apiGet('/settings');
+      setViewMode(s.view_mode || 'dashboard');
+      setSyncInterval(String(s.sync_interval || '300'));
+    } catch (e) {}
+  }
+
+  async function save() {
+    try {
+      await apiPost('/settings', {settings: [
+        {key: 'view_mode', value: viewMode},
+        {key: 'sync_interval', value: syncInterval},
+      ]});
+      setMessage('設定を保存しました');
+    } catch (e) {
+      setMessage('設定の保存に失敗しました');
+    }
+  }
+
+  async function logout() {
+    await removeToken();
+    navigation.replace('Login');
+  }
+
+  return (
+    <SafeAreaView style={commonStyles.container}>
+      <Text style={commonStyles.title}>設定</Text>
+      <View style={commonStyles.nav}>
+        <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Timeline')}>
+          <Text style={commonStyles.navText}>タイムライン</Text>
+        </Pressable>
+        <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Shopping')}>
+          <Text style={commonStyles.navText}>購買リスト</Text>
+        </Pressable>
+      </View>
+      <View style={commonStyles.card}>
+        <Text style={commonStyles.label}>トップ画面の表示モード</Text>
+        <Picker selectedValue={viewMode} onValueChange={setViewMode} style={{color: '#ff8a1c'}}>
+          <Picker.Item label="ダッシュボード" value="dashboard" />
+          <Picker.Item label="階層メニュー" value="hierarchy" />
+        </Picker>
+        <Text style={commonStyles.label}>ブラウザ履歴の取得間隔</Text>
+        <Picker selectedValue={syncInterval} onValueChange={setSyncInterval} style={{color: '#ff8a1c'}}>
+          <Picker.Item label="30秒" value="30" />
+          <Picker.Item label="1分" value="60" />
+          <Picker.Item label="5分" value="300" />
+          <Picker.Item label="15分" value="900" />
+          <Picker.Item label="30分" value="1800" />
+        </Picker>
+      </View>
+      <Pressable style={commonStyles.button} onPress={save}>
+        <Text style={commonStyles.buttonText}>保存</Text>
+      </Pressable>
+      {message ? <Text style={commonStyles.message}>{message}</Text> : null}
+      <Pressable style={[commonStyles.button, {marginTop: 24}]} onPress={logout}>
+        <Text style={commonStyles.buttonText}>ログアウト</Text>
+      </Pressable>
+    </SafeAreaView>
+  );
+}
