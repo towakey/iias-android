@@ -2,8 +2,17 @@ import React, {useCallback, useState} from 'react';
 import {View, Text, FlatList, Pressable, SafeAreaView, TextInput, Image} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {launchImageLibrary, ImageLibraryOptions} from 'react-native-image-picker';
+import NetInfo from '@react-native-community/netinfo';
 import {apiGet, apiPost, restoreShoppingItem, ImageAsset, uploadImage} from '../api';
 import {showNotification, scheduleReminder} from '../notifications';
+import {
+  getShoppingItems,
+  addLocalShoppingItem,
+  updateLocalShoppingItemStatus,
+  updateLocalShoppingItemServerId,
+  saveServerShoppingItems,
+  addSyncQueue,
+} from '../db';
 import {commonStyles} from '../styles';
 
 export default function ShoppingScreen({navigation}: any) {
@@ -20,10 +29,20 @@ export default function ShoppingScreen({navigation}: any) {
     }, [tab]),
   );
 
-  async function load(status: 'active' | 'purchased') {
+  async function syncFromServer(status: 'active' | 'purchased') {
     try {
+      const net = await NetInfo.fetch();
+      if (!net.isConnected) return;
       const res: any = await apiGet(`/shopping-items?status=${status}`);
-      setItems(res.data || []);
+      await saveServerShoppingItems(res.data || []);
+    } catch (e) {}
+  }
+
+  async function load(status: 'active' | 'purchased') {
+    await syncFromServer(status);
+    try {
+      const local = await getShoppingItems(status);
+      setItems(local);
     } catch (e) {
       setItems([]);
     }
@@ -45,17 +64,36 @@ export default function ShoppingScreen({navigation}: any) {
 
   async function add() {
     if (!name) return;
+    const net = await NetInfo.fetch();
+    const body: any = {
+      name,
+      memo: memo || undefined,
+      status: 'active',
+    };
+
     try {
       let imagePath: string | undefined;
       if (selectedImage) {
-        imagePath = await uploadImage(selectedImage);
+        if (net.isConnected) {
+          imagePath = await uploadImage(selectedImage);
+        }
       }
-      await apiPost('/shopping-items', {
+      body.image_path = imagePath;
+
+      const localId = await addLocalShoppingItem({
         name,
-        image_path: imagePath,
-        memo: memo || undefined,
+        image_path: imagePath || null,
+        memo: memo || null,
         status: 'active',
       });
+
+      if (net.isConnected) {
+        const created: any = await apiPost('/shopping-items', body);
+        await updateLocalShoppingItemServerId(localId, created.id);
+      } else {
+        await addSyncQueue('POST', '/shopping-items', body);
+      }
+
       setName('');
       setSelectedImage(null);
       setMemo('');
@@ -69,17 +107,29 @@ export default function ShoppingScreen({navigation}: any) {
     }
   }
 
-  async function updateStatus(id: number, status: string) {
+  async function updateStatus(item: any, status: string) {
     try {
-      await apiPost(`/shopping-items/${id}`, {status, _method: 'PUT'});
+      await updateLocalShoppingItemStatus(item.id, status);
+      const net = await NetInfo.fetch();
+      if (net.isConnected && item.server_id) {
+        await apiPost(`/shopping-items/${item.server_id}`, {status, _method: 'PUT'});
+      } else {
+        await addSyncQueue('POST', `/shopping-items/${item.server_id || 0}`, {status, _method: 'PUT'});
+      }
       showNotification('IIAS', '購入しました');
       load(tab);
     } catch (e) {}
   }
 
-  async function reactivate(id: number) {
+  async function reactivate(item: any) {
     try {
-      await restoreShoppingItem(id);
+      await updateLocalShoppingItemStatus(item.id, 'active');
+      const net = await NetInfo.fetch();
+      if (net.isConnected && item.server_id) {
+        await restoreShoppingItem(item.server_id);
+      } else {
+        await addSyncQueue('POST', `/shopping-items/${item.server_id || 0}/restore`, {});
+      }
       showNotification('IIAS', '再アクティブ化しました');
       load('purchased');
     } catch (e) {}
@@ -92,11 +142,11 @@ export default function ShoppingScreen({navigation}: any) {
         {item.memo ? <Text style={commonStyles.cardMeta}>{item.memo}</Text> : null}
         {item.image_path ? <Image source={{uri: item.image_path}} style={{width: 120, height: 80, marginTop: 8, borderWidth: 1, borderColor: '#ff8a1c'}} /> : null}
         {item.status === 'purchased' ? (
-          <Pressable style={commonStyles.button} onPress={() => reactivate(item.id)}>
+          <Pressable style={commonStyles.button} onPress={() => reactivate(item)}>
             <Text style={commonStyles.buttonText}>再アクティブ化</Text>
           </Pressable>
         ) : (
-          <Pressable style={commonStyles.button} onPress={() => updateStatus(item.id, 'purchased')}>
+          <Pressable style={commonStyles.button} onPress={() => updateStatus(item, 'purchased')}>
             <Text style={commonStyles.buttonText}>購入</Text>
           </Pressable>
         )}

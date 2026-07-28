@@ -11,6 +11,8 @@ import {getToken} from './api';
 import {floatingEmitter, floatingModule, startFloating, stopFloating} from './floating';
 import {listenBrowserHistory} from './history';
 import {initNotifications, requestNotificationPermission} from './notifications';
+import {initDB, processSyncQueue} from './db';
+import NetInfo from '@react-native-community/netinfo';
 
 const Stack = createNativeStackNavigator();
 
@@ -25,6 +27,14 @@ export default function App() {
       setLoading(false);
     });
     initNotifications().then(() => requestNotificationPermission()).catch(() => {});
+    initDB().catch(() => {});
+
+    const unsubscribe = NetInfo.addEventListener(state => {
+      if (state.isConnected) {
+        processSyncQueue().catch(() => {});
+      }
+    });
+    return unsubscribe;
   }, []);
 
   useEffect(() => {

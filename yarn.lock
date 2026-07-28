@@ -2271,6 +2271,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-community/netinfo@npm:^12.0.1":
+  version: 12.0.1
+  resolution: "@react-native-community/netinfo@npm:12.0.1"
+  peerDependencies:
+    react: "*"
+    react-native: ">=0.59"
+  checksum: 1b01d5840df4a3b71acb70e755e956d891be27557ec5e166f6f3f173ac7f061f73fc7b705b03bc1444626d81b81d20cbb2f3e35cee149268f97e2cfa8341f823
+  languageName: node
+  linkType: hard
+
 "@react-native-picker/picker@npm:^2.7.0":
   version: 2.11.4
   resolution: "@react-native-picker/picker@npm:2.11.4"
@@ -2760,6 +2770,13 @@ __metadata:
   version: 15.7.15
   resolution: "@types/prop-types@npm:15.7.15"
   checksum: 31aa2f59b28f24da6fb4f1d70807dae2aedfce090ec63eaf9ea01727a9533ef6eaf017de5bff99fbccad7d1c9e644f52c6c2ba30869465dd22b1a7221c29f356
+  languageName: node
+  linkType: hard
+
+"@types/react-native-sqlite-storage@npm:^6.0.5":
+  version: 6.0.5
+  resolution: "@types/react-native-sqlite-storage@npm:6.0.5"
+  checksum: 192d4c3e2d93ea59f59387b8eb8d0aca3da32acca441aa5f84b2f4d919fc52aaa088ab5eb319ceec8471e58107d7463c56c733bfe5ff58915ac03b45313b6450
   languageName: node
   linkType: hard
 
@@ -5373,6 +5390,7 @@ __metadata:
     "@babel/runtime": ^7.20.0
     "@notifee/react-native": ^9.1.8
     "@react-native-async-storage/async-storage": ^1.23.0
+    "@react-native-community/netinfo": ^12.0.1
     "@react-native-picker/picker": ^2.7.0
     "@react-native/babel-preset": 0.74.81
     "@react-native/eslint-config": 0.74.81
@@ -5381,6 +5399,7 @@ __metadata:
     "@react-navigation/native": ^6.1.0
     "@react-navigation/native-stack": ^6.9.0
     "@types/react": ^18.2.6
+    "@types/react-native-sqlite-storage": ^6.0.5
     "@types/react-test-renderer": ^18.0.0
     babel-jest: ^29.6.3
     eslint: ^8.19.0
@@ -5391,6 +5410,7 @@ __metadata:
     react-native-image-picker: ^7.0.0
     react-native-safe-area-context: ^4.10.0
     react-native-screens: ^3.31.0
+    react-native-sqlite-storage: ^6.0.1
     react-test-renderer: 18.2.0
     typescript: 5.0.4
   languageName: unknown
@@ -7903,6 +7923,15 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 84d1e4697ab7afccf42111d13b7c7e68d382b136f4f4d9cd8fd077b0984ada3114e8c7459a69159983a538fe35db1cf4296075e72fc8cb45341e0feb5080d3dc
+  languageName: node
+  linkType: hard
+
+"react-native-sqlite-storage@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "react-native-sqlite-storage@npm:6.0.1"
+  peerDependencies:
+    react-native: ">=0.14.0"
+  checksum: 79bd454682beb22cdfb5a234b9d52b454d0451dccf03a3c15b70b9c331b32cf0066703652b0d23707bda9b9b4c8063e92d31084171af3ea647855b5d727746e0
   languageName: node
   linkType: hard
 
