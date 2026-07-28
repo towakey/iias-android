@@ -2,11 +2,12 @@ import React, {useCallback, useState} from 'react';
 import {View, Text, FlatList, Pressable, SafeAreaView, TextInput, Image} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {launchImageLibrary, ImageLibraryOptions} from 'react-native-image-picker';
-import {apiGet, apiPost, ImageAsset, uploadImage} from '../api';
+import {apiGet, apiPost, restoreShoppingItem, ImageAsset, uploadImage} from '../api';
 import {commonStyles} from '../styles';
 
 export default function ShoppingScreen({navigation}: any) {
   const [items, setItems] = useState<any[]>([]);
+  const [tab, setTab] = useState<'active' | 'purchased'>('active');
   const [name, setName] = useState('');
   const [selectedImage, setSelectedImage] = useState<ImageAsset | null>(null);
   const [memo, setMemo] = useState('');
@@ -14,13 +15,13 @@ export default function ShoppingScreen({navigation}: any) {
 
   useFocusEffect(
     useCallback(() => {
-      load();
-    }, []),
+      load(tab);
+    }, [tab]),
   );
 
-  async function load() {
+  async function load(status: 'active' | 'purchased') {
     try {
-      const res: any = await apiGet('/shopping-items');
+      const res: any = await apiGet(`/shopping-items?status=${status}`);
       setItems(res.data || []);
     } catch (e) {
       setItems([]);
@@ -58,7 +59,8 @@ export default function ShoppingScreen({navigation}: any) {
       setSelectedImage(null);
       setMemo('');
       setMessage('追加しました');
-      load();
+      setTab('active');
+      load('active');
     } catch (e: any) {
       setMessage('追加に失敗しました');
     }
@@ -67,7 +69,14 @@ export default function ShoppingScreen({navigation}: any) {
   async function updateStatus(id: number, status: string) {
     try {
       await apiPost(`/shopping-items/${id}`, {status, _method: 'PUT'});
-      load();
+      load(tab);
+    } catch (e) {}
+  }
+
+  async function reactivate(id: number) {
+    try {
+      await restoreShoppingItem(id);
+      load('purchased');
     } catch (e) {}
   }
 
@@ -77,14 +86,33 @@ export default function ShoppingScreen({navigation}: any) {
         <Text style={commonStyles.cardTitle}>{item.name}</Text>
         {item.memo ? <Text style={commonStyles.cardMeta}>{item.memo}</Text> : null}
         {item.image_path ? <Image source={{uri: item.image_path}} style={{width: 120, height: 80, marginTop: 8, borderWidth: 1, borderColor: '#ff8a1c'}} /> : null}
-        <Pressable style={commonStyles.button} onPress={() => updateStatus(item.id, item.status === 'purchased' ? 'active' : 'purchased')}>
-          <Text style={commonStyles.buttonText}>{item.status === 'purchased' ? '取り消し' : '購入'}</Text>
+        {item.status === 'purchased' ? (
+          <Pressable style={commonStyles.button} onPress={() => reactivate(item.id)}>
+            <Text style={commonStyles.buttonText}>再アクティブ化</Text>
+          </Pressable>
+        ) : (
+          <Pressable style={commonStyles.button} onPress={() => updateStatus(item.id, 'purchased')}>
+            <Text style={commonStyles.buttonText}>購入</Text>
+          </Pressable>
+        )}
+      </View>
+    );
+  }
+
+  function renderTabs() {
+    return (
+      <View style={{flexDirection: 'row', gap: 8, marginBottom: 12}}>
+        <Pressable style={[commonStyles.button, {flex: 1, opacity: tab === 'active' ? 1 : 0.5}]} onPress={() => setTab('active')}>
+          <Text style={commonStyles.buttonText}>購入前</Text>
+        </Pressable>
+        <Pressable style={[commonStyles.button, {flex: 1, opacity: tab === 'purchased' ? 1 : 0.5}]} onPress={() => setTab('purchased')}>
+          <Text style={commonStyles.buttonText}>購入済み</Text>
         </Pressable>
       </View>
     );
   }
 
-  function renderHeader() {
+  function renderAddForm() {
     return (
       <View style={commonStyles.card}>
         <Text style={commonStyles.cardTitle}>アイテム追加</Text>
@@ -101,6 +129,15 @@ export default function ShoppingScreen({navigation}: any) {
           <Text style={commonStyles.buttonText}>追加</Text>
         </Pressable>
         {message ? <Text style={commonStyles.message}>{message}</Text> : null}
+      </View>
+    );
+  }
+
+  function renderHeader() {
+    return (
+      <View>
+        {renderTabs()}
+        {tab === 'active' ? renderAddForm() : null}
       </View>
     );
   }
