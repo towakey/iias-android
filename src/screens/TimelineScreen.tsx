@@ -10,6 +10,7 @@ function archiveItem({item}: {item: any}) {
       <Text style={commonStyles.cardTitle}>{item.title || '(タイトルなし)'}</Text>
       {item.url ? <Text style={commonStyles.cardMeta}>{item.url}</Text> : null}
       {item.memo ? <Text style={commonStyles.cardMeta}>{item.memo}</Text> : null}
+      {item.tags?.length ? <Text style={commonStyles.cardMeta}>タグ: {item.tags.map((t: any) => t.name).join(', ')}</Text> : null}
       <Text style={commonStyles.cardMeta}>{new Date(item.recorded_at).toLocaleString('ja-JP')}</Text>
     </View>
   );
