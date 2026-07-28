@@ -64,6 +64,9 @@ export default function StatsScreen({navigation}: any) {
         <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Settings')}>
           <Text style={commonStyles.navText}>設定</Text>
         </Pressable>
+        <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Regular')}>
+          <Text style={commonStyles.navText}>定番</Text>
+        </Pressable>
       </View>
 
       <View style={commonStyles.card}>

@@ -49,6 +49,18 @@ export async function getStats(): Promise<any> {
   return apiGet('/shopping-items/stats');
 }
 
+export async function getRegularItems(): Promise<any[]> {
+  return apiGet('/regular-items');
+}
+
+export async function createRegularItem(body: any): Promise<any> {
+  return apiPost('/regular-items', body);
+}
+
+export async function addRegularToShopping(id: number): Promise<any> {
+  return apiPost(`/regular-items/${id}/add-to-shopping`);
+}
+
 export interface ImageAsset {
   uri: string;
   type: string;

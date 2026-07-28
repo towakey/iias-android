@@ -56,6 +56,9 @@ export default function SettingsScreen({navigation, route}: any) {
         <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Stats')}>
           <Text style={commonStyles.navText}>統計</Text>
         </Pressable>
+        <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Regular')}>
+          <Text style={commonStyles.navText}>定番</Text>
+        </Pressable>
       </View>
       <View style={commonStyles.card}>
         <Text style={commonStyles.label}>トップ画面の表示モード</Text>

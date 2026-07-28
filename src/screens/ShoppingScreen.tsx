@@ -219,6 +219,9 @@ export default function ShoppingScreen({navigation}: any) {
         <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Stats')}>
           <Text style={commonStyles.navText}>統計</Text>
         </Pressable>
+        <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Regular')}>
+          <Text style={commonStyles.navText}>定番</Text>
+        </Pressable>
       </View>
       <FlatList data={items} renderItem={renderItem} keyExtractor={(item) => String(item.id)} ListHeaderComponent={renderHeader} ListEmptyComponent={<Text style={commonStyles.cardMeta}>アイテムがありません。</Text>} />
     </SafeAreaView>

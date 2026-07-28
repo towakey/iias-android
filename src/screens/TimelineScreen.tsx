@@ -55,6 +55,9 @@ export default function TimelineScreen({navigation}: any) {
         <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Stats')}>
           <Text style={commonStyles.navText}>統計</Text>
         </Pressable>
+        <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Regular')}>
+          <Text style={commonStyles.navText}>定番</Text>
+        </Pressable>
       </View>
       <TextInput style={commonStyles.input} value={search} onChangeText={(t) => { setSearch(t); loadData(); }} placeholder="アーカイブを検索..." placeholderTextColor="#aaa" />
       {archives.length === 0 ? <Text style={commonStyles.cardMeta}>アーカイブがありません。</Text> : null}

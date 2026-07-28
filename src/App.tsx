@@ -8,6 +8,7 @@ import ShoppingScreen from './screens/ShoppingScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import MemoScreen from './screens/MemoScreen';
 import StatsScreen from './screens/StatsScreen';
+import RegularItemsScreen from './screens/RegularItemsScreen';
 import {getToken} from './api';
 import {floatingEmitter, floatingModule, startFloating, stopFloating} from './floating';
 import {listenBrowserHistory} from './history';
@@ -69,6 +70,7 @@ export default function App() {
                 {(props: any) => <SettingsScreen {...props} route={{...props.route, params: {...props.route.params, onLogout: () => setToken(null)}}} />}
               </Stack.Screen>
               <Stack.Screen name="Stats" component={StatsScreen} />
+              <Stack.Screen name="Regular" component={RegularItemsScreen} />
               <Stack.Screen name="Memo" component={MemoScreen} options={{presentation: 'modal'}} />
             </>
           ) : (
