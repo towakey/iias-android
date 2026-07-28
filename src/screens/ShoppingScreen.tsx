@@ -1,13 +1,14 @@
 import React, {useCallback, useState} from 'react';
 import {View, Text, FlatList, Pressable, SafeAreaView, TextInput, Image} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
-import {apiGet, apiPost} from '../api';
+import {launchImageLibrary, ImageLibraryOptions} from 'react-native-image-picker';
+import {apiGet, apiPost, ImageAsset, uploadImage} from '../api';
 import {commonStyles} from '../styles';
 
 export default function ShoppingScreen({navigation}: any) {
   const [items, setItems] = useState<any[]>([]);
   const [name, setName] = useState('');
-  const [imagePath, setImagePath] = useState('');
+  const [selectedImage, setSelectedImage] = useState<ImageAsset | null>(null);
   const [memo, setMemo] = useState('');
   const [message, setMessage] = useState('');
 
@@ -26,17 +27,35 @@ export default function ShoppingScreen({navigation}: any) {
     }
   }
 
+  function handleSelectImage() {
+    const options: ImageLibraryOptions = {mediaType: 'photo', includeBase64: false};
+    launchImageLibrary(options, response => {
+      if (response.didCancel || response.errorCode) return;
+      const asset = response.assets?.[0];
+      if (!asset?.uri) return;
+      setSelectedImage({
+        uri: asset.uri,
+        type: asset.type || 'image/jpeg',
+        name: asset.fileName || 'image.jpg',
+      });
+    });
+  }
+
   async function add() {
     if (!name) return;
     try {
+      let imagePath: string | undefined;
+      if (selectedImage) {
+        imagePath = await uploadImage(selectedImage);
+      }
       await apiPost('/shopping-items', {
         name,
-        image_path: imagePath || undefined,
+        image_path: imagePath,
         memo: memo || undefined,
         status: 'active',
       });
       setName('');
-      setImagePath('');
+      setSelectedImage(null);
       setMemo('');
       setMessage('追加しました');
       load();
@@ -71,8 +90,11 @@ export default function ShoppingScreen({navigation}: any) {
         <Text style={commonStyles.cardTitle}>アイテム追加</Text>
         <Text style={commonStyles.label}>商品名</Text>
         <TextInput style={commonStyles.input} value={name} onChangeText={setName} placeholder="例：牛乳 1L" placeholderTextColor="#aaa" />
-        <Text style={commonStyles.label}>画像URL</Text>
-        <TextInput style={commonStyles.input} value={imagePath} onChangeText={setImagePath} placeholder="https://..." placeholderTextColor="#aaa" autoCapitalize="none" />
+        <Text style={commonStyles.label}>画像</Text>
+        <Pressable style={commonStyles.button} onPress={handleSelectImage}>
+          <Text style={commonStyles.buttonText}>{selectedImage ? '画像を変更' : '画像を選択'}</Text>
+        </Pressable>
+        {selectedImage ? <Image source={{uri: selectedImage.uri}} style={{width: 120, height: 80, marginTop: 8, borderWidth: 1, borderColor: '#ff8a1c'}} /> : null}
         <Text style={commonStyles.label}>メモ</Text>
         <TextInput style={commonStyles.input} value={memo} onChangeText={setMemo} placeholder="確認用メモ" placeholderTextColor="#aaa" />
         <Pressable style={commonStyles.button} onPress={add}>

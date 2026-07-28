@@ -40,3 +40,27 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
+
+export interface ImageAsset {
+  uri: string;
+  type: string;
+  name: string;
+}
+
+export async function uploadImage(asset: ImageAsset): Promise<string> {
+  const formData = new FormData();
+  formData.append('image', asset as any);
+  const token = await getToken();
+  const res = await fetch(`${API_BASE_URL}/images`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'X-Service': 'iias-android',
+      Authorization: token ? `Bearer ${token}` : '',
+    },
+    body: formData,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const data: { url: string } = await res.json();
+  return data.url;
+}
