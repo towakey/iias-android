@@ -1,11 +1,12 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {View, Text, Pressable, SafeAreaView} from 'react-native';
+import {View, Text, Pressable, SafeAreaView, Linking, Platform} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {useFocusEffect} from '@react-navigation/native';
 import {apiGet, apiPost, removeToken} from '../api';
 import {commonStyles} from '../styles';
 
-export default function SettingsScreen({navigation}: any) {
+export default function SettingsScreen({navigation, route}: any) {
+  const onLogout: (() => void) | undefined = route?.params?.onLogout;
   const [viewMode, setViewMode] = useState('dashboard');
   const [syncInterval, setSyncInterval] = useState('300');
   const [message, setMessage] = useState('');
@@ -38,6 +39,7 @@ export default function SettingsScreen({navigation}: any) {
 
   async function logout() {
     await removeToken();
+    onLogout?.();
     navigation.replace('Login');
   }
 
@@ -71,7 +73,14 @@ export default function SettingsScreen({navigation}: any) {
         <Text style={commonStyles.buttonText}>保存</Text>
       </Pressable>
       {message ? <Text style={commonStyles.message}>{message}</Text> : null}
-      <Pressable style={[commonStyles.button, {marginTop: 24}]} onPress={logout}>
+      <Pressable style={[commonStyles.button, {marginTop: 24}]} onPress={() => {
+        if (Platform.OS === 'android') {
+          Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS', []);
+        }
+      }}>
+        <Text style={commonStyles.buttonText}>ブラウザ履歴記録を有効にする</Text>
+      </Pressable>
+      <Pressable style={[commonStyles.button, {marginTop: 12}]} onPress={logout}>
         <Text style={commonStyles.buttonText}>ログアウト</Text>
       </Pressable>
     </SafeAreaView>

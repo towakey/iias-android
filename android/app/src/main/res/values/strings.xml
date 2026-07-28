@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">IIAS</string>
+    <string name="accessibility_service_description">IIAS は Chrome の閲覧 URL を記録します。</string>
 </resources>
