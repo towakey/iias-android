@@ -2,12 +2,32 @@ package com.iiasandroid.history
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Context
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.iiasandroid.floating.FloatingModule
 
 class HistoryAccessibilityService : AccessibilityService() {
+
+    private var lastSentUrl = ""
+    private var lastSentAt = 0L
+
+    private fun getSyncIntervalMs(): Long {
+        val prefs = getSharedPreferences("iias", Context.MODE_PRIVATE)
+        val seconds = prefs.getInt("sync_interval", 300)
+        return seconds * 1000L
+    }
+
+    private fun shouldSend(url: String): Boolean {
+        val now = System.currentTimeMillis()
+        if (url == lastSentUrl && (now - lastSentAt) < getSyncIntervalMs()) {
+            return false
+        }
+        lastSentUrl = url
+        lastSentAt = now
+        return true
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -26,7 +46,7 @@ class HistoryAccessibilityService : AccessibilityService() {
         if (root.packageName != "com.android.chrome") return
         val urlBar = findUrlBar(root)
         val url = urlBar?.text?.toString() ?: ""
-        if (url.isNotEmpty() && (url.startsWith("http://") || url.startsWith("https://"))) {
+        if (url.isNotEmpty() && (url.startsWith("http://") || url.startsWith("https://")) && shouldSend(url)) {
             sendUrl(url)
         }
         root.recycle()

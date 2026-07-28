@@ -3,6 +3,7 @@ import {View, Text, Pressable, SafeAreaView, Linking, Platform} from 'react-nati
 import {Picker} from '@react-native-picker/picker';
 import {useFocusEffect} from '@react-navigation/native';
 import {apiGet, apiPost, removeToken} from '../api';
+import {saveSyncInterval} from '../settings-bridge';
 import {commonStyles} from '../styles';
 
 export default function SettingsScreen({navigation, route}: any) {
@@ -31,6 +32,7 @@ export default function SettingsScreen({navigation, route}: any) {
         {key: 'view_mode', value: viewMode},
         {key: 'sync_interval', value: syncInterval},
       ]});
+      saveSyncInterval(parseInt(syncInterval, 10) || 300);
       setMessage('設定を保存しました');
     } catch (e) {
       setMessage('設定の保存に失敗しました');
