@@ -3,6 +3,7 @@ import {View, Text, FlatList, Pressable, SafeAreaView, TextInput, Image} from 'r
 import {useFocusEffect} from '@react-navigation/native';
 import {launchImageLibrary, ImageLibraryOptions} from 'react-native-image-picker';
 import {apiGet, apiPost, restoreShoppingItem, ImageAsset, uploadImage} from '../api';
+import {showNotification, scheduleReminder} from '../notifications';
 import {commonStyles} from '../styles';
 
 export default function ShoppingScreen({navigation}: any) {
@@ -59,6 +60,8 @@ export default function ShoppingScreen({navigation}: any) {
       setSelectedImage(null);
       setMemo('');
       setMessage('追加しました');
+      showNotification('IIAS', '購買アイテムを追加しました');
+      scheduleReminder('購買リマインダー', `${name} を買いましたか？`, 30);
       setTab('active');
       load('active');
     } catch (e: any) {
@@ -69,6 +72,7 @@ export default function ShoppingScreen({navigation}: any) {
   async function updateStatus(id: number, status: string) {
     try {
       await apiPost(`/shopping-items/${id}`, {status, _method: 'PUT'});
+      showNotification('IIAS', '購入しました');
       load(tab);
     } catch (e) {}
   }
@@ -76,6 +80,7 @@ export default function ShoppingScreen({navigation}: any) {
   async function reactivate(id: number) {
     try {
       await restoreShoppingItem(id);
+      showNotification('IIAS', '再アクティブ化しました');
       load('purchased');
     } catch (e) {}
   }

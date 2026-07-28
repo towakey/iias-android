@@ -10,6 +10,7 @@ import MemoScreen from './screens/MemoScreen';
 import {getToken} from './api';
 import {floatingEmitter, floatingModule, startFloating, stopFloating} from './floating';
 import {listenBrowserHistory} from './history';
+import {initNotifications, requestNotificationPermission} from './notifications';
 
 const Stack = createNativeStackNavigator();
 
@@ -23,6 +24,7 @@ export default function App() {
       setToken(t);
       setLoading(false);
     });
+    initNotifications().then(() => requestNotificationPermission()).catch(() => {});
   }, []);
 
   useEffect(() => {
