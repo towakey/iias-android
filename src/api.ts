@@ -45,6 +45,10 @@ export async function restoreShoppingItem(id: number): Promise<any> {
   return apiPost(`/shopping-items/${id}/restore`);
 }
 
+export async function getStats(): Promise<any> {
+  return apiGet('/shopping-items/stats');
+}
+
 export interface ImageAsset {
   uri: string;
   type: string;

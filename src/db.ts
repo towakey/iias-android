@@ -16,6 +16,7 @@ export async function initDB(): Promise<void> {
       server_id INTEGER,
       name TEXT NOT NULL,
       image_path TEXT,
+      price INTEGER,
       memo TEXT,
       status TEXT NOT NULL DEFAULT 'active',
       sort_order INTEGER DEFAULT 0,
@@ -40,6 +41,7 @@ export interface LocalShoppingItem {
   server_id: number | null;
   name: string;
   image_path: string | null;
+  price: number | null;
   memo: string | null;
   status: 'active' | 'purchased' | 'archived';
   sort_order: number;
@@ -52,9 +54,9 @@ export async function saveServerShoppingItems(items: any[]): Promise<void> {
   await db.executeSql('DELETE FROM shopping_items');
   for (const item of items) {
     await db.executeSql(
-      `INSERT INTO shopping_items (server_id, name, image_path, memo, status, sort_order, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [item.id, item.name, item.image_path || null, item.memo || null, item.status || 'active', item.sort_order || 0, item.created_at, item.updated_at],
+      `INSERT INTO shopping_items (server_id, name, image_path, price, memo, status, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [item.id, item.name, item.image_path || null, item.price || null, item.memo || null, item.status || 'active', item.sort_order || 0, item.created_at, item.updated_at],
     );
   }
 }
@@ -76,9 +78,9 @@ export async function addLocalShoppingItem(item: Partial<LocalShoppingItem>): Pr
   if (!db) throw new Error('DB not initialized');
   const now = new Date().toISOString();
   const [results] = await db.executeSql(
-    `INSERT INTO shopping_items (name, image_path, memo, status, sort_order, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [item.name, item.image_path || null, item.memo || null, item.status || 'active', item.sort_order || 0, now, now],
+    `INSERT INTO shopping_items (name, image_path, price, memo, status, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [item.name, item.image_path || null, item.price || null, item.memo || null, item.status || 'active', item.sort_order || 0, now, now],
   );
   return results.insertId;
 }

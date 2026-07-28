@@ -20,6 +20,7 @@ export default function ShoppingScreen({navigation}: any) {
   const [tab, setTab] = useState<'active' | 'purchased'>('active');
   const [name, setName] = useState('');
   const [selectedImage, setSelectedImage] = useState<ImageAsset | null>(null);
+  const [price, setPrice] = useState('');
   const [memo, setMemo] = useState('');
   const [message, setMessage] = useState('');
 
@@ -80,9 +81,13 @@ export default function ShoppingScreen({navigation}: any) {
       }
       body.image_path = imagePath;
 
+      const priceValue = price ? parseInt(price, 10) : null;
+      body.price = priceValue;
+
       const localId = await addLocalShoppingItem({
         name,
         image_path: imagePath || null,
+        price: priceValue,
         memo: memo || null,
         status: 'active',
       });
@@ -96,6 +101,7 @@ export default function ShoppingScreen({navigation}: any) {
 
       setName('');
       setSelectedImage(null);
+      setPrice('');
       setMemo('');
       setMessage('追加しました');
       showNotification('IIAS', '購買アイテムを追加しました');
@@ -139,6 +145,7 @@ export default function ShoppingScreen({navigation}: any) {
     return (
       <View style={[commonStyles.card, {opacity: item.status === 'purchased' ? 0.35 : 1}]}>
         <Text style={commonStyles.cardTitle}>{item.name}</Text>
+        {item.price ? <Text style={commonStyles.cardMeta}>{item.price} 円</Text> : null}
         {item.memo ? <Text style={commonStyles.cardMeta}>{item.memo}</Text> : null}
         {item.image_path ? <Image source={{uri: item.image_path}} style={{width: 120, height: 80, marginTop: 8, borderWidth: 1, borderColor: '#ff8a1c'}} /> : null}
         {item.status === 'purchased' ? (
@@ -178,6 +185,8 @@ export default function ShoppingScreen({navigation}: any) {
           <Text style={commonStyles.buttonText}>{selectedImage ? '画像を変更' : '画像を選択'}</Text>
         </Pressable>
         {selectedImage ? <Image source={{uri: selectedImage.uri}} style={{width: 120, height: 80, marginTop: 8, borderWidth: 1, borderColor: '#ff8a1c'}} /> : null}
+        <Text style={commonStyles.label}>価格（円）</Text>
+        <TextInput style={commonStyles.input} value={price} onChangeText={setPrice} keyboardType="numeric" placeholder="例：200" placeholderTextColor="#aaa" />
         <Text style={commonStyles.label}>メモ</Text>
         <TextInput style={commonStyles.input} value={memo} onChangeText={setMemo} placeholder="確認用メモ" placeholderTextColor="#aaa" />
         <Pressable style={commonStyles.button} onPress={add}>
@@ -206,6 +215,9 @@ export default function ShoppingScreen({navigation}: any) {
         </Pressable>
         <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Settings')}>
           <Text style={commonStyles.navText}>設定</Text>
+        </Pressable>
+        <Pressable style={commonStyles.navItem} onPress={() => navigation.navigate('Stats')}>
+          <Text style={commonStyles.navText}>統計</Text>
         </Pressable>
       </View>
       <FlatList data={items} renderItem={renderItem} keyExtractor={(item) => String(item.id)} ListHeaderComponent={renderHeader} ListEmptyComponent={<Text style={commonStyles.cardMeta}>アイテムがありません。</Text>} />
