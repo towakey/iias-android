@@ -1,25 +1,19 @@
-import React, {useCallback, useEffect, useState} from 'react';
-import {View, Text, TextInput, FlatList, Pressable, SafeAreaView} from 'react-native';
+import React, {useCallback, useState} from 'react';
+import {View, Text, TextInput, FlatList, Pressable, SafeAreaView, ActivityIndicator} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
-import {apiGet} from '../api';
+import {apiGet, fetchArchiveBody} from '../api';
 import {commonStyles} from '../styles';
 
-function archiveItem({item}: {item: any}) {
-  return (
-    <View style={commonStyles.card}>
-      <Text style={commonStyles.cardTitle}>{item.title || '(タイトルなし)'}</Text>
-      {item.url ? <Text style={commonStyles.cardMeta}>{item.url}</Text> : null}
-      {item.memo ? <Text style={commonStyles.cardMeta}>{item.memo}</Text> : null}
-      {item.tags?.length ? <Text style={commonStyles.cardMeta}>タグ: {item.tags.map((t: any) => t.name).join(', ')}</Text> : null}
-      <Text style={commonStyles.cardMeta}>{new Date(item.recorded_at).toLocaleString('ja-JP')}</Text>
-    </View>
-  );
+function bodyPreview(body: string | null | undefined): string {
+  if (!body) return '';
+  return body.length > 160 ? body.slice(0, 160) + '…' : body;
 }
 
 export default function TimelineScreen({navigation}: any) {
   const [archives, setArchives] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState('dashboard');
+  const [fetchingId, setFetchingId] = useState<number | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -37,6 +31,42 @@ export default function TimelineScreen({navigation}: any) {
     } catch (e) {
       setArchives([]);
     }
+  }
+
+  async function handleFetchBody(id: number) {
+    setFetchingId(id);
+    try {
+      await fetchArchiveBody(id);
+      await loadData();
+    } finally {
+      setFetchingId(null);
+    }
+  }
+
+  function archiveItem({item}: {item: any}) {
+    const preview = bodyPreview(item.body);
+    return (
+      <View style={commonStyles.card}>
+        <Text style={commonStyles.cardTitle}>{item.title || '(タイトルなし)'}</Text>
+        {item.url ? <Text style={commonStyles.cardMeta}>{item.url}</Text> : null}
+        {preview ? <Text style={[commonStyles.cardMeta, {color: '#ccc', lineHeight: 20, marginTop: 4}]}>{preview}</Text> : null}
+        {item.memo ? <Text style={commonStyles.cardMeta}>{item.memo}</Text> : null}
+        {item.tags?.length ? <Text style={commonStyles.cardMeta}>タグ: {item.tags.map((t: any) => t.name).join(', ')}</Text> : null}
+        <Text style={commonStyles.cardMeta}>{new Date(item.recorded_at).toLocaleString('ja-JP')}</Text>
+        {item.url && !item.body ? (
+          <Pressable
+            style={[commonStyles.button, {marginTop: 8, paddingVertical: 4, paddingHorizontal: 8}]}
+            onPress={() => handleFetchBody(item.id)}
+            disabled={fetchingId === item.id}>
+            {fetchingId === item.id ? (
+              <ActivityIndicator size="small" color="#ff8a1c" />
+            ) : (
+              <Text style={[commonStyles.buttonText, {fontSize: 12}]}>本文取得</Text>
+            )}
+          </Pressable>
+        ) : null}
+      </View>
+    );
   }
 
   return (

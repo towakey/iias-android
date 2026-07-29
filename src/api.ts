@@ -61,6 +61,10 @@ export async function addRegularToShopping(id: number): Promise<any> {
   return apiPost(`/regular-items/${id}/add-to-shopping`);
 }
 
+export async function fetchArchiveBody(id: number): Promise<any> {
+  return apiPost(`/archives/${id}/fetch-body`);
+}
+
 export interface ImageAsset {
   uri: string;
   type: string;
