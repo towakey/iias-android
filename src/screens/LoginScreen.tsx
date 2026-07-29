@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {View, Text, TextInput, Pressable, SafeAreaView} from 'react-native';
-import {apiPost, setToken} from '../api';
+import {apiPost, setToken, setRefreshToken} from '../api';
 import {commonStyles} from '../styles';
 
 export default function LoginScreen({navigation, route}: any) {
@@ -12,8 +12,10 @@ export default function LoginScreen({navigation, route}: any) {
   async function login() {
     try {
       const data: any = await apiPost('/login', {email, password});
-      await setToken(data.token);
-      onLogin?.(data.token);
+      const access = data.access_token || data.token;
+      await setToken(access);
+      await setRefreshToken(data.refresh_token);
+      onLogin?.(access);
       navigation.replace('Timeline');
     } catch (e: any) {
       setMessage('ログインに失敗しました');

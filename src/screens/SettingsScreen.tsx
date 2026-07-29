@@ -2,7 +2,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {View, Text, Pressable, SafeAreaView, Linking, Platform} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {useFocusEffect} from '@react-navigation/native';
-import {apiGet, apiPost, removeToken} from '../api';
+import {apiGet, apiPost, removeToken, removeRefreshToken} from '../api';
 import {saveSyncInterval} from '../settings-bridge';
 import {isUsageAccessGranted, openUsageAccessSettings, queryForegroundEvents} from '../usage-stats';
 import {commonStyles} from '../styles';
@@ -46,7 +46,11 @@ export default function SettingsScreen({navigation, route}: any) {
   }
 
   async function logout() {
+    try {
+      await apiPost('/logout');
+    } catch {}
     await removeToken();
+    await removeRefreshToken();
     onLogout?.();
     navigation.replace('Login');
   }
