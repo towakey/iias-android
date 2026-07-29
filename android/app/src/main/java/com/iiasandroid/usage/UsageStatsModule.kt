@@ -25,10 +25,10 @@ class UsageStatsModule(reactContext: ReactApplicationContext) : ReactContextBase
             return
         }
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_USAGE_STATS, Process.myUid(), reactApplicationContext.packageName)
+            appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), reactApplicationContext.packageName)
         } else {
             @Suppress("DEPRECATION")
-            appOps.checkOpNoThrow(AppOpsManager.OPSTR_USAGE_STATS, Process.myUid(), reactApplicationContext.packageName)
+            appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), reactApplicationContext.packageName)
         }
         promise.resolve(mode == AppOpsManager.MODE_ALLOWED)
     }
